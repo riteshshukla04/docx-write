@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulk Letter Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .step-active {
+            border-color: #3b82f6;
+            color: #3b82f6;
+        }
+
+        .step-inactive {
+            border-color: #e5e7eb;
+            color: #9ca3af;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800 h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm z-10">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z">
+                    </path>
+                </svg>
+                <h1 class="text-xl font-bold tracking-tight text-gray-900">Bulk Letter Generator</h1>
+            </div>
+            <div class="text-sm text-gray-500">v1.0</div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-auto p-6">
+        <div class="max-w-5xl mx-auto space-y-8">
+
+            <!-- Steps Indicator -->
+            <div class="flex justify-center items-center space-x-4">
+                <div id="step-1-ind" class="flex items-center space-x-2 text-sm font-medium text-blue-600">
+                    <span
+                        class="flex items-center justify-center w-8 h-8 rounded-full border-2 border-blue-600 bg-blue-50">1</span>
+                    <span>Upload</span>
+                </div>
+                <div class="w-16 h-0.5 bg-gray-200"></div>
+                <div id="step-2-ind" class="flex items-center space-x-2 text-sm font-medium text-gray-400">
+                    <span
+                        class="flex items-center justify-center w-8 h-8 rounded-full border-2 border-gray-200">2</span>
+                    <span>Preview & Map</span>
+                </div>
+                <div class="w-16 h-0.5 bg-gray-200"></div>
+                <div id="step-3-ind" class="flex items-center space-x-2 text-sm font-medium text-gray-400">
+                    <span
+                        class="flex items-center justify-center w-8 h-8 rounded-full border-2 border-gray-200">3</span>
+                    <span>Generate</span>
+                </div>
+            </div>
+
+            <!-- Step 1: Upload -->
+            <div id="step-1" class="bg-white rounded-xl shadow-lg p-8 border border-gray-100">
+                <h2 class="text-2xl font-bold mb-6 text-gray-800">Upload Files</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+                    <!-- Template Upload -->
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 flex flex-col items-center justify-center transition hover:border-blue-400 bg-gray-50 hover:bg-blue-50 cursor-pointer relative"
+                        id="drop-template">
+                        <input type="file" id="file-template" class="absolute inset-0 opacity-0 cursor-pointer"
+                            accept=".docx,.pdf">
+                        <svg class="w-12 h-12 text-gray-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                            </path>
+                        </svg>
+                        <p class="text-gray-700 font-medium">Upload Template</p>
+                        <p class="text-xs text-gray-500 mt-1">.docx or .pdf</p>
+                        <p id="template-name" class="text-sm text-blue-600 font-semibold mt-4"></p>
+                    </div>
+
+                    <!-- Data Upload -->
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 flex flex-col items-center justify-center transition hover:border-green-400 bg-gray-50 hover:bg-green-50 cursor-pointer relative"
+                        id="drop-data">
+                        <input type="file" id="file-data" class="absolute inset-0 opacity-0 cursor-pointer"
+                            accept=".csv,.xlsx,.xls">
+                        <svg class="w-12 h-12 text-gray-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4">
+                            </path>
+                        </svg>
+                        <p class="text-gray-700 font-medium">Upload Data</p>
+                        <p class="text-xs text-gray-500 mt-1">.csv or .xlsx</p>
+                        <p id="data-name" class="text-sm text-green-600 font-semibold mt-4"></p>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex justify-end">
+                    <button onclick="uploadFiles()" id="btn-upload"
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-lg shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed"
+                        disabled>
+                        Next Step &rarr;
+                    </button>
+                    <span id="upload-spinner" class="ml-4 hidden text-blue-600 flex items-center">
+                        <svg class="animate-spin h-5 w-5 mr-2" viewBox="0 0 24 24"><!-- spinner -->
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                            </circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                        </svg>
+                        Processing...
+                    </span>
+                </div>
+            </div>
+
+            <!-- Step 2: Preview & Map -->
+            <div id="step-2" class="hidden space-y-8">
+                <!-- Data Preview -->
+                <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-100">
+                    <h3 class="text-lg font-bold mb-4 text-gray-800">CSV/Excel Preview</h3>
+                    <div class="overflow-x-auto border rounded-lg">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50" id="preview-thead">
+                                <!-- JS Populated -->
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200" id="preview-tbody">
+                                <!-- JS Populated -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-2 text-sm text-gray-500 text-right" id="rows-count"></div>
+                </div>
+
+                <!-- Mapping -->
+                <div class="bg-white rounded-xl shadow-lg p-6 border border-gray-100">
+                    <h3 class="text-lg font-bold mb-4 text-gray-800">Map Placeholders</h3>
+                    <p class="text-sm text-gray-500 mb-6">Match the placeholders found in your template to the columns
+                        in your data file.</p>
+
+                    <div id="mapping-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- JS Populated -->
+                    </div>
+                </div>
+
+                <div class="flex justify-between">
+                    <button onclick="goToStep(1)" class="text-gray-600 hover:text-gray-900 font-medium">Back</button>
+                    <button onclick="goToStep(3)"
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-lg shadow-md transition">
+                        Confirm Mapping &rarr;
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: Generate -->
+            <div id="step-3" class="hidden space-y-8">
+                <div class="bg-white rounded-xl shadow-lg p-8 border border-gray-100 text-center">
+                    <div class="mb-6">
+                        <svg class="w-20 h-20 text-green-500 mx-auto" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Ready to Generate</h2>
+                    <p class="text-gray-600 mb-8">Everything looks good. You can now generate your files.</p>
+
+                    <div class="flex flex-col items-center space-y-6">
+                        <div class="w-full max-w-md text-left">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Filename from Column
+                                (Optional)</label>
+                            <select
+                                class="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md"
+                                id="filename-col">
+                                <option value="">-- Use Random ID --</option>
+                                <!-- JS Populated -->
+                            </select>
+                            <p class="text-xs text-gray-500 mt-1">Files will be named like "John Doe.docx"</p>
+                        </div>
+
+                        <button id="btn-generate" onclick="generateBulk()"
+                            class="bg-green-600 hover:bg-green-700 text-white text-lg font-bold py-4 px-12 rounded-full shadow-lg transform transition hover:scale-105">
+                            Generate All Files
+                        </button>
+                        <div id="gen-spinner" class="hidden flex flex-col items-center text-blue-600 mt-4">
+                            <svg class="animate-spin h-8 w-8 mb-2" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                    stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                            </svg>
+                            <p>Generating files... this may take a moment.</p>
+                        </div>
+                        <a id="download-link"
+                            class="hidden bg-indigo-600 hover:bg-indigo-700 text-white text-lg font-bold py-4 px-12 rounded-full shadow-lg transform transition hover:scale-105"
+                            href="">
+                            Download ZIP
+                        </a>
+                    </div>
+                </div>
+
+                <div class="flex justify-start">
+                    <button onclick="goToStep(2)" class="text-gray-600 hover:text-gray-900 font-medium">Back</button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        let files = { template: null, data: null };
+        let paths = { template_path: null, data_path: null };
+        let placeholders = [];
+        let columns = [];
+        let rows = [];
+
+        // ... (Previous event listeners remain, ensure they are not overwritten if not targeted)
+
+        // New function
+        async function generateBulk() {
+            // Collect mapping and styles
+            const mapping = {};
+            let missing = false;
+
+            placeholders.forEach(ph => {
+                const columnVal = document.getElementById(`map-${ph}`).value;
+                if (!columnVal) missing = true;
+
+                const font = document.getElementById(`font-${ph}`).value;
+                const size = document.getElementById(`size-${ph}`).value;
+                const bold = document.getElementById(`bold-${ph}`).checked;
+                const italic = document.getElementById(`italic-${ph}`).checked;
+
+                mapping[ph] = {
+                    column: columnVal,
+                    style: {
+                        font: font || null,
+                        size: size ? parseInt(size) : null,
+                        bold: bold,
+                        italic: italic
+                    }
+                };
+            });
+
+            if (missing) {
+                if (!confirm("Some placeholders are not mapped. Continue anyway?")) return;
+            }
+
+            const filenameCol = document.getElementById('filename-col').value;
+
+            // Collect Selected Indices
+            const checkboxes = document.querySelectorAll('.row-checkbox:checked');
+            const selectedIndices = Array.from(checkboxes).map(cb => parseInt(cb.value));
+
+            if (selectedIndices.length === 0) {
+                alert("Please select at least one row to generate.");
+                return;
+            }
+
+            document.getElementById('btn-generate').classList.add('hidden');
+            document.getElementById('gen-spinner').classList.remove('hidden');
+
+            try {
+                const res = await fetch('/generate_bulk', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        template_path: paths.template_path,
+                        data_path: paths.data_path,
+                        mapping: mapping,
+                        filename_column: filenameCol,
+                        selected_indices: selectedIndices
+                    })
+                });
+
+                const json = await res.json();
+                if (json.error) throw new Error(json.error);
+
+                const link = document.getElementById('download-link');
+                link.href = json.download_url;
+                link.classList.remove('hidden');
+                document.getElementById('gen-spinner').classList.add('hidden');
+
+            } catch (err) {
+                alert('Generation failed: ' + err);
+                document.getElementById('btn-generate').classList.remove('hidden');
+                document.getElementById('gen-spinner').classList.add('hidden');
+            }
+        }
+
+
+        // File Inputs
+        document.getElementById('file-template').addEventListener('change', (e) => {
+            files.template = e.target.files[0];
+            document.getElementById('template-name').innerText = files.template.name;
+            checkUploadReady();
+        });
+        document.getElementById('file-data').addEventListener('change', (e) => {
+            files.data = e.target.files[0];
+            document.getElementById('data-name').innerText = files.data.name;
+            checkUploadReady();
+        });
+
+        function checkUploadReady() {
+            document.getElementById('btn-upload').disabled = !(files.template && files.data);
+        }
+
+        async function uploadFiles() {
+            const formData = new FormData();
+            formData.append('template', files.template);
+            formData.append('data', files.data);
+
+            document.getElementById('btn-upload').classList.add('hidden');
+            document.getElementById('upload-spinner').classList.remove('hidden');
+
+            try {
+                const res = await fetch('/upload', { method: 'POST', body: formData });
+                const json = await res.json();
+
+                paths.template_path = json.template_path;
+                paths.data_path = json.data_path;
+
+                await analyzeTemplate();
+                await previewData();
+
+                setupMapping();
+                goToStep(2);
+
+            } catch (err) {
+                alert('Upload failed: ' + err);
+            } finally {
+                document.getElementById('btn-upload').classList.remove('hidden');
+                document.getElementById('upload-spinner').classList.add('hidden');
+            }
+        }
+
+        async function analyzeTemplate() {
+            const res = await fetch('/analyze_template', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ template_path: paths.template_path })
+            });
+            const json = await res.json();
+            placeholders = json.placeholders;
+        }
+
+        function setupFilenameSelection() {
+            const select = document.getElementById('filename-col');
+            let options = '<option value="">-- Use Random ID --</option>';
+            columns.forEach(col => {
+                options += `<option value="${col}">${col}</option>`;
+            });
+            select.innerHTML = options;
+        }
+
+        async function previewData() {
+            const res = await fetch('/preview_data', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ data_path: paths.data_path })
+            });
+            const json = await res.json();
+            columns = json.columns;
+            rows = json.rows;
+
+            renderPreviewTable();
+            setupFilenameSelection();
+            setupMapping(); // Just in case, re-render mapping dropdowns too if headers changed (though improbable here)
+        }
+
+        function renderPreviewTable() {
+            const thead = document.getElementById('preview-thead');
+            const tbody = document.getElementById('preview-tbody');
+
+            // Header with Select All
+            let headerHTML = '<tr>';
+            headerHTML += `<th class="px-6 py-3 text-left w-10">
+                            <input type="checkbox" id="select-all" onclick="toggleSelectAll()" checked class="rounded text-blue-600 focus:ring-blue-500 h-4 w-4">
+                           </th>`;
+            columns.forEach(col => {
+                headerHTML += `<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">${col}</th>`;
+            });
+            headerHTML += '</tr>';
+            thead.innerHTML = headerHTML;
+
+            // Body with Row Checkboxes
+            let bodyHTML = '';
+            rows.forEach((row, index) => {
+                bodyHTML += `<tr>`;
+                bodyHTML += `<td class="px-6 py-4 w-10">
+                                <input type="checkbox" class="row-checkbox rounded text-blue-600 focus:ring-blue-500 h-4 w-4" value="${index}" checked>
+                             </td>`;
+                columns.forEach(col => {
+                    bodyHTML += `<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${row[col] || ''}</td>`;
+                });
+                bodyHTML += '</tr>';
+            });
+            tbody.innerHTML = bodyHTML;
+        }
+
+        function toggleSelectAll() {
+            const selectAll = document.getElementById('select-all');
+            const checkboxes = document.querySelectorAll('.row-checkbox');
+            checkboxes.forEach(cb => cb.checked = selectAll.checked);
+        }
+
+        function setupMapping() {
+            const container = document.getElementById('mapping-container');
+            container.innerHTML = '';
+
+            placeholders.forEach(ph => {
+                let options = `<option value="">-- Select Column --</option>`;
+                columns.forEach(col => {
+                    const selected = col.toLowerCase() === ph.toLowerCase() ? 'selected' : '';
+                    options += `<option value="${col}" ${selected}>${col}</option>`;
+                });
+
+                const card = `
+                    <div class="bg-gray-50 rounded-lg p-4 border border-gray-200 shadow-sm">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Placeholder: <span class="text-blue-600 font-bold">{{ '${ph}' }}</span></label>
+                        <select class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md" id="map-${ph}">
+                            ${options}
+                        </select>
+                        
+                        <!-- Style Options -->
+                        <div class="mt-3 pt-3 border-t border-gray-200">
+                             <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-semibold text-gray-500 uppercase">Style Override</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <select class="text-xs border-gray-300 rounded focus:ring-blue-500 w-full" id="font-${ph}">
+                                    <option value="">Default Font</option>
+                                    <option value="Arial">Arial</option>
+                                    <option value="Calibri">Calibri</option>
+                                    <option value="Times New Roman">Times New Roman</option>
+                                    <option value="Roboto">Roboto</option>
+                                    <option value="Verdana">Verdana</option>
+                                </select>
+                                <input type="number" placeholder="Size (pt)" class="text-xs border-gray-300 rounded focus:ring-blue-500 w-full px-2" id="size-${ph}">
+                            </div>
+                            <div class="flex items-center space-x-4 mt-2">
+                                <label class="flex items-center space-x-1 cursor-pointer">
+                                    <input type="checkbox" class="rounded text-blue-600 focus:ring-blue-500 h-4 w-4" id="bold-${ph}">
+                                    <span class="text-xs text-gray-600 font-medium">Bold</span>
+                                </label>
+                                <label class="flex items-center space-x-1 cursor-pointer">
+                                    <input type="checkbox" class="rounded text-blue-600 focus:ring-blue-500 h-4 w-4" id="italic-${ph}">
+                                    <span class="text-xs text-gray-600 font-medium">Italic</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+        }
+
+        function goToStep(step) {
+            document.getElementById('step-1').classList.add('hidden');
+            document.getElementById('step-2').classList.add('hidden');
+            document.getElementById('step-3').classList.add('hidden');
+
+            document.getElementById(`step-${step}`).classList.remove('hidden');
+
+            // Update indicators (simple version)
+            // You can add more complex logic for colors here
+        }
+    </script>
+</body>
+
+</html>

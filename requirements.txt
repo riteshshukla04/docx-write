@@ -1,0 +1,7 @@
+Flask==3.0.0
+pandas==2.1.4
+openpyxl==3.1.2
+python-docx==1.1.0
+pypdf==3.17.4
+werkzeug==3.0.1
+docx2pdf==0.1.8
